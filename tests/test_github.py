@@ -97,6 +97,22 @@ def test_new_ai_repos_merges_topics_and_drops_spam():
     assert not any("nolang" in path or "Clone-Tool" in path for path, _, _ in session.calls)
 
 
+def test_default_topics_include_agents_and_mcp():
+    good, other = repo("a/good", stars=900), repo("b/other", stars=300)
+    session = FakeGitHub(
+        repos={"a/good": good, "b/other": other},
+        owners={},
+        search={"agents": [good], "model-context-protocol": [good, other]},
+    )
+    client = GitHubClient(token="t", session=session)
+    result = client.new_ai_repos(since=date(2026, 11, 10))
+    queries = [params["q"] for _, params, _ in session.calls if params and "q" in params]
+    assert any(q.startswith("topic:agents ") for q in queries)
+    assert any(q.startswith("topic:model-context-protocol ") for q in queries)
+    # A repo matched by two topics is returned once.
+    assert [r["repo"] for r in result] == ["a/good", "b/other"]
+
+
 def test_repo_details_and_failures():
     session = FakeGitHub(repos={"a/b": repo("a/b", stars=42)}, owners={}, search={})
     client = GitHubClient(session=session)

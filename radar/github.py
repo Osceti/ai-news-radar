@@ -15,7 +15,7 @@ log = logging.getLogger(__name__)
 
 API = "https://api.github.com"
 # Topics searched for new AI repositories; results are merged and ranked by stars.
-AI_TOPICS = ("llm", "ai-agents", "rag", "generative-ai", "mcp", "machine-learning")
+AI_TOPICS = ("llm", "ai-agents", "agents", "rag", "generative-ai", "mcp", "model-context-protocol", "machine-learning")
 
 # First path segments of github.com URLs that are not owner/repo pages.
 _RESERVED = {
