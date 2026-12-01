@@ -86,3 +86,15 @@ def test_payload_is_none_when_nothing_is_classified():
     rec = to_record(make_item(20, "Unlabelled", hours_ago=2), ["AI"], NOW)
     rec.update(theme="")
     assert build_payload(merge_posts(empty_posts(), [rec]), TODAY) is None
+
+
+def test_each_story_carries_its_own_summary():
+    df = posts()
+    df.loc[df["id"] == 2, "summary"] = "Agents are winning."
+    df.loc[df["id"] == 3, "summary"] = ""
+    df.loc[df["id"] == 4, "summary"] = float("nan")
+    payload = build_payload(df, TODAY)
+    summaries = {s["title"]: s["summary"] for s in payload["stories"]}
+    assert summaries == {"Agents </script><b>win</b>": "Agents are winning.",
+                         "Small agent news": "", "Funding round": ""}
+    json.dumps(payload["stories"], allow_nan=False)  # raises on NaN
