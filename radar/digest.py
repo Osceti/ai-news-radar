@@ -54,7 +54,9 @@ def _render_post(post) -> list[str]:
     return lines
 
 
-def render_digest(top: pd.DataFrame, day: date, total: int) -> str:
+def render_digest(top: pd.DataFrame, day: date, total: int,
+                  stories: pd.DataFrame | None = None) -> str:
+    """Markdown digest of ``top``; with ``stories`` (the whole day), add a count per theme."""
     lines = [f"# AI News Radar — {day:%Y-%m-%d}", ""]
     when = f"{day:%A} {day.day} {day:%B %Y} (UTC)"
     if top.empty:
@@ -67,6 +69,10 @@ def render_digest(top: pd.DataFrame, day: date, total: int) -> str:
         "",
     ]
     sections = list(THEMES.items()) + [("", UNCLASSIFIED_LABEL)]
+    if stories is not None:
+        counts = stories["theme"].value_counts()
+        tally = [f"{label} {counts[slug]}" for slug, label in sections if slug in counts]
+        lines += [" · ".join(tally), ""]
     for slug, label in sections:
         posts = top[top["theme"] == slug]
         if posts.empty:

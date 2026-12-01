@@ -77,9 +77,9 @@ def make_digest(data_path: Path, digest_dir: Path, day: date, size: int = DIGEST
     """
     posts = load_posts(data_path)
     top = select_top(posts, day, size)
-    total = len(posts_on(posts, day))
+    stories = posts_on(posts, day)
     path = Path(digest_dir) / f"{day:%Y-%m-%d}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_digest(top, day, total), encoding="utf-8")
+    path.write_text(render_digest(top, day, len(stories), stories), encoding="utf-8")
     log.info("Wrote %s (%d stories)", path, len(top))
     return path
