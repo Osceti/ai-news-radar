@@ -25,6 +25,9 @@ from radar.filters import is_ai_related, match_ai_keywords
     "Sentence embeddings for semantic search",
     "Vector embedding of images",
     "Text-embedding techniques for search",
+    "xAI's Grok 4 tops the leaderboard",
+    "Perplexity launches a new search API",
+    "Google releases Gemma 3 open weights",
 ])
 def test_ai_titles_match(title):
     assert is_ai_related(title)
@@ -38,6 +41,10 @@ def test_ai_titles_match(title):
     "Exploring Gemini protocol capsules",
     "A tour of gemini://geminiprotocol.net",
     "The anti-marketing aspect of the Gemini network",
+    "Grokking the system design interview",
+    "How to grok Rust lifetimes",
+    "The perplexity of modern life",
+    "Gemmas in the garden: a gardening guide",
     "ML Modules for Mere Mortals",
     "Type inference in Standard ML",
     "Starlark Language for Embedding",

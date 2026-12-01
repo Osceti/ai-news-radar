@@ -52,6 +52,11 @@ _KEYWORDS: list[tuple[str, str, bool]] = [
     ("Mistral", r"\bMistral\b", False),
     ("Llama", r"\bLlama\b|\bOllama\b|\bvLLM\b", False),
     ("Qwen", r"\bQwen\b", False),
+    # Case-sensitive: "grok" is also a verb.
+    ("Grok", r"\bGrok\b", True),
+    # Case-sensitive: "perplexity" is also a common word and a metric.
+    ("Perplexity", r"\bPerplexity\b", True),
+    ("Gemma", r"\bGemma\b", False),
     ("Hugging Face", r"\bhugging ?face\b", False),
     ("PyTorch", r"\bPyTorch\b|\bTensorFlow\b", False),
     ("Copilot", r"\bCopilot\b", False),
