@@ -100,6 +100,7 @@ def build_payload(posts: pd.DataFrame, today: date, eval_dir: Path | None = None
 
     top = trends.top_stories(df, n=TOP_STORIES)
     volume = trends.daily_volume(df_every).reindex(days, fill_value=0)
+    summaries = dict(zip(df["hn_url"], df["summary"]))  # top_stories drops the column
 
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -118,7 +119,10 @@ def build_payload(posts: pd.DataFrame, today: date, eval_dir: Path | None = None
         "momentum": {"volume": momentum("volume"), "attention": momentum("attention")},
         "stories": [{"day": r.day.isoformat(), "theme": r.theme, "title": r.title, "url": r.url,
                      "hn_url": r.hn_url, "domain": r.domain, "score": int(r.score),
-                     "comments": int(r.num_comments)} for r in top.itertuples(index=False)],
+                     "comments": int(r.num_comments),
+                     # a missing value (NaN) is not valid JSON
+                     "summary": s if isinstance(s := summaries.get(r.hn_url), str) else ""}
+                    for r in top.itertuples(index=False)],
         "domains": trends.top_domains(df, n=10).to_dict("records"),
         "latest_digest": f"{REPO_URL}/blob/main/digests/{end.isoformat()}.md",
         "evaluation": _evaluation_accuracy(eval_dir) if eval_dir else None,
