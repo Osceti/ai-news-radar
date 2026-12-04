@@ -62,6 +62,21 @@ def test_render_groups_by_theme_in_fixed_order():
     assert "## RAG" not in text  # empty themes are omitted
 
 
+def test_render_counts_all_stories_of_the_day_by_theme():
+    df = posts_frame([
+        (1, "Unlabelled", 1, 1, 0, "", ""),
+        (2, "Agent one", 1, 300, 0, "agents", ""),
+        (3, "Agent two", 2, 2, 0, "agents", ""),
+        (4, "New model", 3, 200, 0, "models", ""),
+    ])
+    top = select_top(df, DAY, limit=2)
+    text = render_digest(top, DAY, total=4, stories=posts_on(df, DAY))
+
+    lines = text.splitlines()
+    intro = next(i for i, line in enumerate(lines) if line.startswith("Top 2 of 4"))
+    assert lines[intro + 1:intro + 5] == ["", "Models 1 · Agents 2 · Unclassified 1", "", "## Models"]
+
+
 def test_render_escapes_parentheses_in_urls():
     rec = to_record(
         make_item(1, "Foo", 1, 10, 2, url="https://en.wikipedia.org/wiki/Foo_(bar)"), ["AI"], NOW
